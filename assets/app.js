@@ -3220,6 +3220,18 @@ const rentalCopy = {
   },
 };
 
+const rentalCartAmounts = (items, getRange, account, cashMode) => {
+  const subtotal = items.reduce((sum, item) => {
+    const range = getRange(item);
+    return sum + (range ? item.rateCents * range.days : 0);
+  }, 0);
+  const discount = !cashMode && account?.welcomeDiscountAvailable
+    && Number.isSafeInteger(account.welcomeDiscountCents)
+    && account.welcomeDiscountCents > 0 && subtotal >= account.welcomeDiscountCents
+    ? account.welcomeDiscountCents : 0;
+  return { subtotal, discount, total: subtotal - discount };
+};
+
 const setupRentalSystem = () => {
   const root = document.querySelector("#rental-system");
   if (!root) return;
@@ -3593,7 +3605,7 @@ const setupRentalSystem = () => {
             ? ` (${text.cartDateLabel}: ${range.start} - ${range.end})`
             : "";
         const line = document.createElement("span");
-        line.textContent = `${item.title} — ${currency.format(item.rateCents / 100)}${text.perDay}${detail}`;
+        line.textContent = `${item.title} — ${currency.format(item.rateCents / 100)}${text.perDay}${detail}${range ? ` · ${range.days} ${state.lang === "es" ? (range.days === 1 ? "día" : "días") : (range.days === 1 ? "day" : "days")} = ${currency.format(item.rateCents * range.days / 100)}` : ""}`;
         const actions = document.createElement("div");
         actions.className = "rental-cart-item-actions";
 
@@ -3677,12 +3689,16 @@ const setupRentalSystem = () => {
 
     const totalNode = root.querySelector(".rental-cart-total");
     if (totalNode) {
-      const total = selectedItems.reduce((sum, item) => {
-        const range = itemRange(item);
-        if (!range) return sum;
-        return sum + item.rateCents * range.days;
-      }, 0);
-      totalNode.textContent = `${text.totalLabel}: ${currency.format(total / 100)}`;
+      const amounts = rentalCartAmounts(selectedItems, itemRange, window.ARDIRentalAccount, isCashMode);
+      const es = state.lang === "es";
+      const subtotalNode = root.querySelector("[data-rental-subtotal]");
+      const discountNode = root.querySelector("[data-rental-discount]");
+      if (subtotalNode) subtotalNode.textContent = `Subtotal: ${currency.format(amounts.subtotal / 100)}`;
+      if (discountNode) {
+        discountNode.hidden = amounts.discount === 0;
+        discountNode.textContent = `${es ? "Descuento de bienvenida estimado" : "Estimated welcome discount"}: −${currency.format(amounts.discount / 100)}`;
+      }
+      totalNode.textContent = `${amounts.discount ? (es ? "Total estimado" : "Estimated total") : text.totalLabel}: ${currency.format(amounts.total / 100)}`;
     }
 
     saveRentalState();
@@ -4026,6 +4042,7 @@ const setupRentalSystem = () => {
           body: JSON.stringify({
             start_date: fallbackRange.start,
             end_date: fallbackRange.end,
+            expected_subtotal_cents: rentalCartAmounts(selectedItems, itemRange, null, isCashMode).subtotal,
             customer: {
               name: checkoutName.value.trim(),
               email: checkoutEmail.value.trim(),
@@ -4048,6 +4065,10 @@ const setupRentalSystem = () => {
             renderCardStates();
             renderCart();
             setStatus(copy().statusConflict, "error");
+            return;
+          }
+          if (data.error === "price_changed") {
+            setStatus(state.lang === "es" ? "El precio ha cambiado. Recarga la página y revisa el total antes de pagar." : "The price has changed. Reload the page and review the total before paying.", "error");
             return;
           }
           if ((data.details || "").includes("missing_secret_key")) {
@@ -4409,6 +4430,7 @@ const setupRentalSystem = () => {
     void checkout();
   });
 
+  window.addEventListener("ardi:rental-account-change", renderCart);
   window.updateRentalCopy = renderCopy;
 };
 
