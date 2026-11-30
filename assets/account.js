@@ -80,6 +80,11 @@
         (currentUser.welcome_discount_reserved ? copy().reserved :
           (spanish() ? "El descuento de bienvenida ya fue utilizado." : "The welcome discount has already been used."));
     });
+    window.ARDIRentalAccount = {
+      welcomeDiscountAvailable: currentUser?.welcome_discount_available === true,
+      welcomeDiscountCents: Number(currentUser?.welcome_discount_cents || 0),
+    };
+    window.dispatchEvent(new Event("ardi:rental-account-change"));
     const form = document.querySelector("[data-rental-checkout]");
     if (form && currentUser) {
       const name = form.querySelector('[name="name"]');
@@ -94,7 +99,10 @@
         note.className = "rental-account-benefit";
         form.prepend(note);
       }
-      if (note) note.textContent = copy().available;
+      if (note) {
+        note.hidden = !currentUser.welcome_discount_available;
+        note.textContent = copy().available;
+      }
     }
   };
 

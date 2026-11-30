@@ -59,6 +59,12 @@ foreach ($items as $item) {
     $totalAmount += ((int) $item['rate_cents']) * $days;
 }
 
+// Optional for backwards compatibility with older cached clients.
+if (array_key_exists('expected_subtotal_cents', $payload)
+    && (!is_int($payload['expected_subtotal_cents']) || $payload['expected_subtotal_cents'] !== $totalAmount)) {
+    rental_json(['ok' => false, 'error' => 'price_changed', 'subtotal_cents' => $totalAmount], 409);
+}
+
 $accountUser = account_current_user($pdo);
 $discountCents = 0;
 $discountToken = '';
@@ -144,4 +150,6 @@ rental_json([
     'ok' => true,
     'checkout_url' => $checkoutUrl,
     'discount_cents' => $discountCents,
+    'subtotal_cents' => $totalAmount,
+    'total_cents' => $totalAmount - $discountCents,
 ]);
