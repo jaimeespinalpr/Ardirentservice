@@ -2178,3 +2178,83 @@ body.is-rental-cart-open {
     display: none;
   }
 }
+
+/* Keep the full desktop navigation from exceeding tablet-width viewports. */
+@media (min-width: 961px) and (max-width: 1200px) {
+  .nav {
+    min-height: auto;
+    padding: 0.6rem 0;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.55rem;
+  }
+
+  .brand {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .header-actions {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .menu-toggle-label {
+    display: inline;
+  }
+
+  .nav-links {
+    order: 3;
+    flex: 1 1 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    max-height: 0;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+    transform: translateY(-0.2rem);
+    transition: max-height 220ms ease, opacity 180ms ease, transform 220ms ease, padding 220ms ease;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+
+  .site-header.is-menu-open .nav-links {
+    max-height: 28rem;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+    padding: 0.45rem 0 0.2rem;
+  }
+
+  .nav-links a {
+    width: 100%;
+    padding: 0.5rem 0.25rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .nav-links a:last-child {
+    border-bottom: 0;
+  }
+
+  .nav-mobile-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    margin-top: 0.25rem;
+    padding: 0.56rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    background: rgba(255, 255, 255, 0.86);
+  }
+
+  .nav-cta {
+    display: none;
+  }
+}
