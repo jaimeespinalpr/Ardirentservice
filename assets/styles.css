@@ -1818,8 +1818,31 @@ body.is-rental-cart-open {
 }
 
 .rental-item-dates .field input {
-  min-height: 2rem;
-  padding: 0.45rem 0.55rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.65rem;
+  padding: 0.4rem 0.45rem;
+  font-size: clamp(0.78rem, 2.8vw, 0.95rem);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native date controls need breathing room inside narrow product cards. */
+.rental-item-dates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+@media (max-width: 390px) {
+  .rental-item-dates {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rental-item-dates .field input::-webkit-date-and-time-value {
+  min-width: 0;
+  text-align: left;
 }
 
 .rental-date-dialog {
