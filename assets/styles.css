@@ -512,6 +512,51 @@ h1 {
   text-underline-offset: 2px;
 }
 
+.equipment-category-menu {
+  position: fixed;
+  z-index: 90;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+  font-family: inherit;
+}
+.equipment-category-toggle {
+  min-height: 2.85rem;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid rgba(15, 76, 92, 0.2);
+  border-radius: 0.75rem;
+  background: #0f4c5c;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(18, 35, 43, 0.22);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.equipment-category-toggle span:first-child { margin-right: 0.35rem; }
+.equipment-category-links {
+  display: none;
+  width: min(15rem, calc(100vw - 2rem));
+  padding: 0.4rem;
+  border: 1px solid rgba(15, 76, 92, 0.16);
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(18, 35, 43, 0.2);
+}
+.equipment-category-menu.is-open .equipment-category-links { display: grid; }
+.equipment-category-links a {
+  padding: 0.75rem 0.8rem;
+  border-radius: 0.55rem;
+  color: #17343a;
+  font-size: 0.92rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.equipment-category-links a:hover,
+.equipment-category-links a:focus-visible { background: #eef6f7; }
+
+
 .delivery-policy {
   margin: 2rem 0;
 }

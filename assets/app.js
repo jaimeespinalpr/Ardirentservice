@@ -1478,9 +1478,23 @@ const applyCopy = (lang) => {
   applyCardsToGrid(equipmentGrids[0], copy.equipment.cards);
 
   const jumpLinks = copy.equipment.jumpLinks || runtimeDefaults.equipment.jumpLinks;
-  const jumpLinkElements = document.querySelectorAll("#equipment .equipment-jump-links a");
+  const jumpLinkElements = document.querySelectorAll(
+    "#equipment .equipment-category-links a"
+  );
   jumpLinkElements.forEach((link, index) => {
     if (jumpLinks[index]) link.textContent = jumpLinks[index];
+  });
+  const categoryMenu = document.querySelector(".equipment-category-menu");
+  const categoryToggle = categoryMenu?.querySelector(".equipment-category-toggle");
+  categoryToggle?.addEventListener("click", () => {
+    const isOpen = categoryMenu.classList.toggle("is-open");
+    categoryToggle.setAttribute("aria-expanded", String(isOpen));
+  });
+  categoryMenu?.querySelectorAll(".equipment-category-links a").forEach((link) => {
+    link.addEventListener("click", () => {
+      categoryMenu.classList.remove("is-open");
+      categoryToggle?.setAttribute("aria-expanded", "false");
+    });
   });
 
   const waterCopy = copy.equipment.water || runtimeDefaults.equipment.water;
